@@ -1,6 +1,9 @@
 import { Calldata } from "../types";
 
-export const parseCallData = (rawCallData: Calldata, numberOfExpectedArgs: number, filePath: string, method: string, testCaseName: string): any[] => {
+export const parseCallData = (rawCallData: any[], numberOfExpectedArgs: number, filePath: string, method: string, testCaseName: string): any[] => {
+    console.log("parseCallData METHOD: ", method)
+    console.log("parseCallData callData: ", rawCallData)
+
     const callDataLength = rawCallData.length;
     const calldata: any[] = [];
 
@@ -168,7 +171,12 @@ export const parseCallData = (rawCallData: Calldata, numberOfExpectedArgs: numbe
 
     // length 3 calldata
     if (callDataLength === 3) {
-        if ((filePath.includes("structure_immutable_method.sol") || filePath.includes("structure_mutable_method.sol")) && testCaseName === "main") {
+        if (method === "#deployer" && filePath.includes("simple.sol")) {
+            const shouldRevert = rawCallData[2] === '0' ? false : true;
+            calldata.push(rawCallData[0]);
+            calldata.push(rawCallData[1]);
+            calldata.push(shouldRevert);
+        } else if ((filePath.includes("structure_immutable_method.sol") || filePath.includes("structure_mutable_method.sol")) && testCaseName === "main") {
             const structArg = {
                 a: rawCallData[0],
                 b: rawCallData[1],
@@ -202,13 +210,13 @@ export const parseCallData = (rawCallData: Calldata, numberOfExpectedArgs: numbe
             const arg = rawCallData[0] === '0' ? false : true;
             calldata.push(arg);
         } else if (method === "sphere") {
-           calldata.push({ r: rawCallData[0] });
-    } else if (method === "cube") {
-        calldata.push({ a: rawCallData[0] });
-    } else if (filePath.includes("require.sol")) {
-        const arg = rawCallData[0] === "0" ? false : true;
-        calldata.push(arg);
-    } else {
+            calldata.push({ r: rawCallData[0] });
+        } else if (method === "cube") {
+            calldata.push({ a: rawCallData[0] });
+        } else if (filePath.includes("require.sol")) {
+            const arg = rawCallData[0] === "0" ? false : true;
+            calldata.push(arg);
+        } else {
             calldata.push(rawCallData[0]);
         }
     }
